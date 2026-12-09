@@ -226,7 +226,7 @@ form.addEventListener("submit", (event) => {
     fig.className = "mood__item";
     const img = document.createElement("img");
     img.src = it.image;
-    img.alt = it.legende || "Inspiration de tenue";
+    img.alt = it.alt || it.legende || "Inspiration de tenue";
     img.loading = "lazy";
     fig.appendChild(img);
     if (it.legende) {
