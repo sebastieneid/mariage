@@ -2,7 +2,7 @@
 // À personnaliser
 // ---------------------------------------------------------------------------
 const WEDDING_DATE = new Date("2027-05-29T14:30:00"); // date et heure de la cérémonie
-const RSVP_EMAIL = "contact@exemple.fr";              // adresse qui reçoit les réponses
+const RSVP_EMAIL = "bschaurore@gmail.com";              // adresse qui reçoit les réponses
 
 // ---------------------------------------------------------------------------
 // Navigation
