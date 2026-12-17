@@ -2,7 +2,6 @@
 // À personnaliser
 // ---------------------------------------------------------------------------
 const WEDDING_DATE = new Date("2027-05-29T14:30:00"); // date et heure de la cérémonie
-const RSVP_EMAIL = "bschaurore@gmail.com";              // adresse qui reçoit les réponses
 
 // ---------------------------------------------------------------------------
 // Navigation
@@ -97,44 +96,67 @@ const countdownTimer = setInterval(updateCountdown, 1000);
 updateCountdown();
 
 // ---------------------------------------------------------------------------
-// RSVP
-// Premier jet sans serveur : le formulaire ouvre un e-mail pré-rempli.
-// À remplacer plus tard par un service de formulaire (Formspree, Netlify Forms…).
+// Formulaire de réponse envoyés par Web3Forms : le site poste les
+// champs à api.web3forms.com, qui les transmet par e-mail à l'adresse liée à la clé
+// (bschaurore@gmail.com). La clé n'est pas secrète : elle ne permet que d'envoyer
+// des messages vers cette adresse.
 // ---------------------------------------------------------------------------
-const form = document.getElementById("rsvpForm");
-const formStatus = document.getElementById("formStatus");
+const WEB3FORMS_KEY = "68b21939-e45a-4e4d-a811-fe52e5f14143";
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-
-  // Sécurité : tant que l'adresse de réception est provisoire, on n'envoie rien.
-  if (RSVP_EMAIL.endsWith("@exemple.fr")) {
-    formStatus.textContent = "Le formulaire sera bientôt disponible. Merci de votre patience !";
-    return;
-  }
+async function sendForm(form, fields, messages) {
+  const status = form.querySelector(".form__status");
+  const button = form.querySelector("button[type=submit]");
 
   if (!form.checkValidity()) {
-    formStatus.textContent = "Il manque votre nom ou votre réponse.";
+    status.textContent = messages.invalid;
     form.reportValidity();
     return;
   }
 
-  const data = new FormData(form);
-  const present = data.get("presence") === "Oui";
-  const body = [
-    `Nom : ${data.get("nom")}`,
-    `Présence : ${data.get("presence")}`,
-    present ? `Nombre de personnes : ${data.get("personnes")}` : null,
-    data.get("message") ? `Message : ${data.get("message")}` : null,
-  ].filter(Boolean).join("\n");
+  button.disabled = true;
+  status.textContent = "Envoi en cours…";
 
-  const subject = `Réponse mariage — ${data.get("nom")}`;
-  window.location.href =
-    `mailto:${RSVP_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        from_name: "Site du mariage",
+        botcheck: form.elements.botcheck.checked,
+        ...fields,
+      }),
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message);
+    status.textContent = messages.ok;
+    form.reset();
+  } catch (err) {
+    status.textContent = "Oups, l'envoi n'a pas marché. Réessayez, ou écrivez-nous à bschaurore@gmail.com.";
+  } finally {
+    button.disabled = false;
+  }
+}
 
-  formStatus.textContent = present
-    ? "Merci, on a hâte de vous voir !"
-    : "Merci de nous avoir prévenus, vous allez nous manquer.";
+// Réponse (RSVP)
+const rsvpForm = document.getElementById("rsvpForm");
+rsvpForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const d = new FormData(rsvpForm);
+  const present = d.get("presence") === "Oui";
+  const fields = {
+    subject: `Réponse mariage : ${d.get("nom")} (${present ? "présent" : "absent"})`,
+    "Nom": d.get("nom"),
+    "Présence": present ? "Oui, avec joie" : "Non, malheureusement",
+  };
+  if (present) fields["Nombre de personnes"] = d.get("personnes");
+  if (d.get("message")) fields["Message"] = d.get("message");
+  if (d.get("email")) fields.email = d.get("email"); // permet de répondre directement
+
+  sendForm(rsvpForm, fields, {
+    invalid: "Il manque votre nom ou votre réponse.",
+    ok: present ? "Merci, on a hâte de vous voir !" : "Merci de nous avoir prévenus, vous allez nous manquer.",
+  });
 });
 
 // ---------------------------------------------------------------------------

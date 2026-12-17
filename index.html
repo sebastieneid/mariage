@@ -185,9 +185,15 @@
       </header>
 
       <form class="form reveal" id="rsvpForm" novalidate>
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="field">
           <span>Prénom et nom</span>
           <input type="text" name="nom" autocomplete="name" required>
+        </label>
+
+        <label class="field">
+          <span>Votre e-mail <em>(facultatif, pour qu'on puisse vous répondre)</em></span>
+          <input type="email" name="email" autocomplete="email">
         </label>
 
         <fieldset class="field field--choice">
@@ -209,7 +215,7 @@
         </label>
 
         <button type="submit" class="btn">Envoyer ma réponse</button>
-        <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
+        <p class="form__status" role="status" aria-live="polite"></p>
       </form>
     </section>
 

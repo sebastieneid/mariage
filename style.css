@@ -767,6 +767,7 @@ em { font-style: italic; }
 }
 
 .field input[type="text"],
+.field input[type="email"],
 .field input[type="number"],
 .field textarea {
   width: 100%;
@@ -848,6 +849,11 @@ em { font-style: italic; }
   font-size: 1.1rem;
   min-height: 1.5em;
 }
+.field > span em { font-style: normal; text-transform: none; letter-spacing: 0.02em; opacity: 0.8; }
+.btn:disabled { opacity: 0.5; cursor: wait; }
+
+/* Piège à robots (champ invisible) */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 /* ==========================================================================
    Pied de page
